@@ -15,17 +15,18 @@ function sendDataToTelegram(score, coins) {
     if (tg && tg.sendData) {
         tg.sendData(payload);
     } else {
-        console.log("Telegram WebApp API недоступен. Данные:", payload);
         alert(`Результат готов к отправке в бота:\nОчки: ${score}\nМонеты: ${coins}`);
     }
 }
 
 class AudioManager {
     constructor() {
-        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = AudioCtx ? new AudioCtx() : null;
     }
 
     playTone(freq, type, duration, slideFreq = null) {
+        if (!this.ctx) return;
         if (this.ctx.state === 'suspended') this.ctx.resume();
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -71,7 +72,6 @@ class AudioManager {
         }
     }
 }
-
 class Particle {
     constructor(x, y, color, speedScale = 1) {
         this.x = x;
@@ -99,6 +99,7 @@ class Particle {
         ctx.restore();
     }
 }
+
 class Game {
     constructor() {
         this.container = document.getElementById('game-container');
@@ -159,8 +160,8 @@ class Game {
     }
 
     resize() {
-        this.canvas.width = this.container.clientWidth;
-        this.canvas.height = this.container.clientHeight;
+        this.canvas.width = this.container.clientWidth || window.innerWidth;
+        this.canvas.height = this.container.clientHeight || window.innerHeight;
         this.groundY = this.canvas.height - 115;
         if (this.player) {
             this.player.y = this.groundY - this.player.h;
@@ -237,8 +238,7 @@ class Game {
             sendDataToTelegram(this.score, this.coins);
         });
     }
-
-    startLevel(levelIdx) {
+startLevel(levelIdx) {
         this.currentLevelIdx = levelIdx % GAME_CONFIG.levels.length;
         this.lives = GAME_CONFIG.maxLives;
         this.levelTimer = 0;
@@ -327,6 +327,7 @@ class Game {
             a.y + a.h - pad > b.y + pad
         );
     }
+
     update(dt) {
         for (let i = this.particles.length - 1; i >= 0; i--) {
             this.particles[i].update(dt);
@@ -435,8 +436,7 @@ class Game {
 
         this.updateHUD();
     }
-
-    handleHit() {
+handleHit() {
         this.lives -= 1;
         this.shakeTime = 0.4;
         this.audio.play('hit');
@@ -592,26 +592,33 @@ class Game {
                 } else {
                     const dinoColor = p.superTimer > 0 ? '#2563eb' : '#22c55e';
                     const label = p.superTimer > 0 ? 'СУПЕР ЭНДИ' : (p.isDucking ? 'ПОЛЗЕТ' : 'ЭНДИ');
-this.drawPlaceholderBox(p.x, p.y, p.w, p.h, dinoColor, label);
+                    this.drawPlaceholderBox(p.x, p.y, p.w, p.h, dinoColor, label);
+                }
+
+                if (p.superTimer > 0) {
+                    ctx.strokeStyle = '#60a5fa';
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(p.x - 3, p.y - 3, p.w + 6, p.h + 6);
+                }
+            }
+        }
+
+        this.particles.forEach(pt => pt.draw(ctx));
+
+        ctx.restore();
+    }
+
+    loop(timestamp) {
+        const dt = Math.min(0.05, (timestamp - this.lastTime) / 1000);
+        this.lastTime = timestamp;
+
+        this.update(dt);
+        this.draw();
+
+        requestAnimationFrame((t) => this.loop(t));
+    }
 }
-if (p.superTimer > 0) {
-ctx.strokeStyle = '#60a5fa';
-ctx.lineWidth = 3;
-ctx.strokeRect(p.x - 3, p.y - 3, p.w + 6, p.h + 6);
-}
-}
-}
-this.particles.forEach(pt => pt.draw(ctx));
-ctx.restore();
-}
-loop(timestamp) {
-const dt = Math.min(0.05, (timestamp - this.lastTime) / 1000);
-this.lastTime = timestamp;
-this.update(dt);
-this.draw();
-requestAnimationFrame((t) => this.loop(t));
-}
-}
+
 window.addEventListener('DOMContentLoaded', () => {
-window.game = new Game();
+    window.game = new Game();
 });
