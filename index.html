@@ -6,14 +6,6 @@
     <title>Дракончик Энди</title>
     <script src="https://telegram.org"></script>
     <link rel="stylesheet" href="style.css">
-    <script>
-        window.onerror = function(msg, url, line) {
-            const box = document.createElement('div');
-            box.style.cssText = 'position:fixed;top:10px;left:10px;right:10px;background:#dc2626;color:#fff;padding:12px;z-index:9999;font-family:monospace;font-size:13px;border-radius:8px;';
-            box.innerHTML = '<b>Ошибка в коде:</b> ' + msg + '<br><b>Строка:</b> ' + line;
-            document.body.appendChild(box);
-        };
-    </script>
 </head>
 <body>
     <div id="game-container">
@@ -45,7 +37,7 @@
             <div class="modal">
                 <h1 id="modal-title">Дракончик Энди</h1>
                 <p id="modal-desc">Помоги Энди пробежать все 5 стран! Собирай синих бабочек для суперсилы.</p>
-                <button id="start-btn" class="primary-btn" onclick="if(window.game){document.getElementById('overlay').classList.remove('active');window.game.startLevel(window.game.currentLevelIdx);}else{alert('Скрипт game.js не загрузился! Проверь его на GitHub.');}">ИГРАТЬ</button>
+                <button id="start-btn" class="primary-btn" onclick="if(window.game){document.getElementById('overlay').classList.remove('active');window.game.startLevel(window.game.currentLevelIdx);}">ИГРАТЬ</button>
                 <button id="send-tg-btn" class="secondary-btn hidden">Отправить рекорд в ТГ</button>
             </div>
         </div>
@@ -53,5 +45,14 @@
 
     <script src="config.js"></script>
     <script src="game.js"></script>
+    <script>
+        if (window.Telegram && window.Telegram.WebApp) {
+            const webApp = window.Telegram.WebApp;
+            webApp.expand();
+            webApp.onEvent('viewportChanged', function() {
+                if (window.game) window.game.resize();
+            });
+        }
+    </script>
 </body>
 </html>
