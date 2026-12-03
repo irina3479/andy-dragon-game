@@ -6,15 +6,6 @@
     <title>Дракончик Энди</title>
     <script src="https://telegram.org"></script>
     <link rel="stylesheet" href="style.css">
-    <script>
-        // Выводим любую ошибку прямо поверх синего экрана
-        window.onerror = function(msg, url, line) {
-            const errBox = document.createElement('div');
-            errBox.style.cssText = 'position:fixed;top:10px;left:10px;right:10px;background:#dc2626;color:#fff;padding:15px;z-index:9999;font-family:monospace;font-size:14px;border-radius:8px;word-break:break-word;';
-            errBox.innerHTML = '<b>ОШИБКА:</b> ' + msg + '<br><b>Файл:</b> ' + url + '<br><b>Строка:</b> ' + line;
-            document.body.appendChild(errBox);
-        };
-    </script>
 </head>
 <body>
     <div id="game-container">
@@ -22,8 +13,8 @@
 
         <div id="hud">
             <div class="hud-group">
-                <div class="hud-item">⭐ <span id="score-val">0</span></div>
-                <div class="hud-item">🪙 <span id="coins-val">0</span></div>
+                <div>⭐ <span id="score-val">0</span></div>
+                <div>🪙 <span id="coins-val">0</span></div>
             </div>
             <div class="hud-center">
                 <div id="level-name">Ур. 1: Тайланд</div>
@@ -31,9 +22,9 @@
                 <div id="time-text">120с</div>
             </div>
             <div class="hud-group">
-                <div id="lives-container">
-                    <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
-                </div>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
+                <span class="heart">❤️</span>
             </div>
         </div>
 
@@ -45,14 +36,13 @@
         <div id="overlay" class="active">
             <div class="modal">
                 <h1 id="modal-title">Дракончик Энди</h1>
-                <p id="modal-desc">Помоги Энди пробежать все 5 стран!</p>
+                <p id="modal-desc">Помоги Энди пробежать все 5 стран! Собирай синих бабочек для суперсилы.</p>
                 <button id="start-btn" class="primary-btn">ИГРАТЬ</button>
                 <button id="send-tg-btn" class="secondary-btn hidden">Отправить рекорд в ТГ</button>
             </div>
         </div>
     </div>
 
-    <script src="config.js"></script>
     <script src="game.js"></script>
 </body>
 </html>
