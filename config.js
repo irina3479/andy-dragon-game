@@ -17,11 +17,11 @@ const GAME_CONFIG = {
             name: "Тайланд",
             bgSky: "#38bdf8",
             bgGround: "#fde047",
-            bgDecor: "Пляж и пальмы",
+            bgImg: "bg_1.png",
             obstacles: [
-                { type: "low", label: "Краб", color: "#ef4444", w: 50, h: 40 },
-                { type: "high", label: "Кокос", color: "#78350f", w: 40, h: 40 },
-                { type: "low", label: "Замок", color: "#d97706", w: 60, h: 50 }
+                { type: "low", label: "Краб", img: "crab.png", color: "#ef4444", w: 55, h: 45 },
+                { type: "high", label: "Кокос", img: "coconut.png", color: "#78350f", w: 45, h: 45 },
+                { type: "low", label: "Замок", img: "castle.png", color: "#d97706", w: 65, h: 55 }
             ]
         },
         {
@@ -29,11 +29,11 @@ const GAME_CONFIG = {
             name: "Мексика",
             bgSky: "#fb923c",
             bgGround: "#f59e0b",
-            bgDecor: "Пустыня и каньоны",
+            bgImg: "bg_2.png",
             obstacles: [
-                { type: "low", label: "Ящерица", color: "#65a30d", w: 55, h: 35 },
-                { type: "low", label: "Кактус", color: "#15803d", w: 45, h: 65 },
-                { type: "high", label: "Сомбреро", color: "#eab308", w: 65, h: 35 }
+                { type: "low", label: "Ящерица", img: "lizard.png", color: "#65a30d", w: 60, h: 40 },
+                { type: "low", label: "Кактус", img: "cactus.png", color: "#15803d", w: 50, h: 70 },
+                { type: "high", label: "Сомбреро", img: "sombrero.png", color: "#eab308", w: 70, h: 40 }
             ]
         },
         {
@@ -41,11 +41,11 @@ const GAME_CONFIG = {
             name: "Горы",
             bgSky: "#94a3b8",
             bgGround: "#475569",
-            bgDecor: "Скалы и снег",
+            bgImg: "bg_3.png",
             obstacles: [
-                { type: "low", label: "Козел", color: "#f8fafc", w: 55, h: 55 },
-                { type: "high", label: "Камень", color: "#334155", w: 50, h: 45 },
-                { type: "low", label: "Злой цветок", color: "#2563eb", w: 45, h: 50 }
+                { type: "low", label: "Козел", img: "goat.png", color: "#f8fafc", w: 60, h: 60 },
+                { type: "high", label: "Камень", img: "rock.png", color: "#334155", w: 55, h: 50 },
+                { type: "low", label: "Цветок", img: "flower_blue.png", color: "#2563eb", w: 50, h: 55 }
             ]
         },
         {
@@ -53,11 +53,11 @@ const GAME_CONFIG = {
             name: "Неон/Ночь",
             bgSky: "#090d16",
             bgGround: "#1e1b4b",
-            bgDecor: "Киберпанк",
+            bgImg: "bg_4.png",
             obstacles: [
-                { type: "high", label: "Неон куб", color: "#d946ef", w: 45, h: 45 },
-                { type: "low", label: "Кибер-цветок", color: "#f43f5e", w: 50, h: 50 },
-                { type: "low", label: "Мухомор", color: "#06b6d4", w: 45, h: 45 }
+                { type: "high", label: "Неон куб", img: "neon_cube.png", color: "#d946ef", w: 50, h: 50 },
+                { type: "low", label: "Злой цветок", img: "flower_evil.png", color: "#f43f5e", w: 55, h: 55 },
+                { type: "low", label: "Мухомор", img: "mushroom.png", color: "#06b6d4", w: 50, h: 50 }
             ]
         },
         {
@@ -65,11 +65,11 @@ const GAME_CONFIG = {
             name: "Ночной город",
             bgSky: "#0f172a",
             bgGround: "#1e293b",
-            bgDecor: "Ночной город",
+            bgImg: "bg_5.png",
             obstacles: [
-                { type: "high", label: "Колесо", color: "#64748b", w: 50, h: 50 },
-                { type: "low", label: "Машина", color: "#dc2626", w: 80, h: 45 },
-                { type: "low", label: "Мотоцикл", color: "#f97316", w: 65, h: 45 }
+                { type: "high", label: "Колесо", img: "wheel.png", color: "#64748b", w: 55, h: 55 },
+                { type: "low", label: "Машина", img: "car.png", color: "#dc2626", w: 85, h: 50 },
+                { type: "low", label: "Мотоцикл", img: "moto.png", color: "#f97316", w: 70, h: 50 }
             ]
         }
     ]
