@@ -54,9 +54,15 @@ class Game {
         this.ctx = this.canvas.getContext('2d');
         this.audio = new AudioManager();
 
+        this.imgCache = {};
         this.sprites = {
-            run: this.loadImg('run.png'), jump: this.loadImg('jump.png'),
-            slide: this.loadImg('slide.png'), power: this.loadImg('power.png')
+            run: this.getImg('run.png'),
+            jump: this.getImg('jump.png'),
+            slide: this.getImg('slide.png'),
+            power: this.getImg('power.png'),
+            angry: this.getImg('angry.png'),
+            butterfly: this.getImg('butterfly.png'),
+            coin: this.getImg('coin.png')
         };
 
         this.player = { x: 45, y: 0, w: 70, h: 85, normalH: 85, duckH: 45, vy: 0, isGrounded: false, isDucking: false, invulnTimer: 0, superTimer: 0, angryAnimTimer: 0 };
@@ -72,7 +78,15 @@ class Game {
         this.lastTime = performance.now();
         requestAnimationFrame((t) => this.loop(t));
     }
-    loadImg(src) { const img = new Image(); img.src = src; return img; }
+    getImg(src) {
+        if (!src) return null;
+        if (!this.imgCache[src]) {
+            const img = new Image();
+            img.src = src;
+            this.imgCache[src] = img;
+        }
+        return this.imgCache[src];
+    }
     resize() {
         this.canvas.width = this.container.clientWidth || window.innerWidth;
         this.canvas.height = this.container.clientHeight || window.innerHeight;
@@ -125,7 +139,7 @@ class Game {
         });
         document.getElementById('send-tg-btn').addEventListener('click', () => sendDataToTelegram(this.score, this.coins));
     }
-startLevel(idx) {
+    startLevel(idx) {
         this.currentLevelIdx = idx % GAME_CONFIG.levels.length;
         this.lives = GAME_CONFIG.maxLives; this.levelTimer = 0; this.obstacles = []; this.collectibles = []; this.particles = [];
         this.player.invulnTimer = 0; this.player.superTimer = 0; this.player.isDucking = false;
@@ -140,15 +154,15 @@ startLevel(idx) {
         const lvl = GAME_CONFIG.levels[this.currentLevelIdx];
         const t = lvl.obstacles[Math.floor(Math.random() * lvl.obstacles.length)];
         const yPos = t.type === 'high' ? this.groundY - this.player.normalH - 5 : this.groundY - t.h;
-        this.obstacles.push({ x: this.canvas.width + 50, y: yPos, w: t.w, h: t.h, color: t.color, label: t.label, passed: false });
+        this.obstacles.push({ x: this.canvas.width + 50, y: yPos, w: t.w, h: t.h, color: t.color, label: t.label, img: t.img, passed: false });
     }
     spawnCollectible() {
         if (Math.random() < 0.25) {
-            this.collectibles.push({ kind: 'butterfly', x: this.canvas.width + 50, y: this.groundY - 160, w: 38, h: 38, color: '#3b82f6', baseY: this.groundY - 160, phase: 0 });
+            this.collectibles.push({ kind: 'butterfly', x: this.canvas.width + 50, y: this.groundY - 160, w: 42, h: 42, color: '#3b82f6', baseY: this.groundY - 160, phase: 0 });
         } else {
             for (let i = 0; i < 3; i++) {
                 const arcY = Math.sin((i / 2) * Math.PI) * 70;
-                this.collectibles.push({ kind: 'coin', x: this.canvas.width + 50 + (i * 45), y: this.groundY - 50 - arcY, w: 26, h: 26, color: '#facc15' });
+                this.collectibles.push({ kind: 'coin', x: this.canvas.width + 50 + (i * 45), y: this.groundY - 50 - arcY, w: 28, h: 28, color: '#facc15' });
             }
         }
     }
@@ -176,7 +190,7 @@ startLevel(idx) {
         if (this.levelTimer >= GAME_CONFIG.levelDuration) { this.completeLevel(); return; }
 
         const speed = this.getCurrentSpeed();
-        this.bgOffset = (this.bgOffset + speed * 0.3 * dt) % this.canvas.width;
+        this.bgOffset = (this.bgOffset + speed * 0.35 * dt) % this.canvas.width;
         if (this.player.invulnTimer > 0) this.player.invulnTimer -= dt;
         if (this.player.superTimer > 0) this.player.superTimer -= dt;
 
@@ -265,38 +279,63 @@ handleHit() {
         this.ctx.textAlign = 'center'; this.ctx.textBaseline = 'middle';
         this.ctx.fillText(text, x + w / 2, y + h / 2);
     }
+    drawSpriteOrBox(img, x, y, w, h, color, text) {
+        if (img && img.complete && img.naturalWidth > 0) {
+            this.ctx.drawImage(img, x, y, w, h);
+        } else {
+            this.drawBox(x, y, w, h, color, text);
+        }
+    }
     draw() {
         const ctx = this.ctx, lvl = GAME_CONFIG.levels[this.currentLevelIdx];
         ctx.save();
         if (this.shakeTime > 0) ctx.translate((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16);
 
-        ctx.fillStyle = lvl.bgSky; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-        ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`[ФОН: ${lvl.bgDecor}]`, this.canvas.width / 2 - this.bgOffset * 0.2, this.canvas.height * 0.35);
+        // Фон уровня (картинка с бесконечной прокруткой или цвет)
+        const bgImg = this.getImg(lvl.bgImg);
+        if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
+            ctx.drawImage(bgImg, -this.bgOffset, 0, this.canvas.width, this.canvas.height);
+            ctx.drawImage(bgImg, this.canvas.width - this.bgOffset, 0, this.canvas.width, this.canvas.height);
+        } else {
+            ctx.fillStyle = lvl.bgSky; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            ctx.fillStyle = lvl.bgGround; ctx.fillRect(0, this.groundY, this.canvas.width, this.canvas.height - this.groundY);
+            ctx.fillStyle = 'rgba(0,0,0,0.15)';
+            for (let i = -1; i < 10; i++) ctx.fillRect((i * 150) - (this.bgOffset % 150), this.groundY + 10, 60, 8);
+        }
 
-        ctx.fillStyle = lvl.bgGround; ctx.fillRect(0, this.groundY, this.canvas.width, this.canvas.height - this.groundY);
-        ctx.fillStyle = 'rgba(0,0,0,0.15)';
-        for (let i = -1; i < 10; i++) ctx.fillRect((i * 150) - (this.bgOffset % 150), this.groundY + 10, 60, 8);
-
+        // Монетки и Бабочка
         this.collectibles.forEach(c => {
             if (c.kind === 'coin') {
-                ctx.beginPath(); ctx.arc(c.x + c.w/2, c.y + c.h/2, c.w/2, 0, Math.PI * 2);
-                ctx.fillStyle = c.color; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.stroke();
-            } else this.drawBox(c.x, c.y, c.w, c.h, c.color, 'Бабочка');
+                const cImg = this.sprites.coin;
+                if (cImg && cImg.complete && cImg.naturalWidth > 0) {
+                    ctx.drawImage(cImg, c.x, c.y, c.w, c.h);
+                } else {
+                    ctx.beginPath(); ctx.arc(c.x + c.w/2, c.y + c.h/2, c.w/2, 0, Math.PI * 2);
+                    ctx.fillStyle = c.color; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.stroke();
+                }
+            } else {
+                this.drawSpriteOrBox(this.sprites.butterfly, c.x, c.y, c.w, c.h, c.color, 'Бабочка');
+            }
         });
 
-        this.obstacles.forEach(o => this.drawBox(o.x, o.y, o.w, o.h, o.color, o.label));
+        // Препятствия
+        this.obstacles.forEach(o => {
+            this.drawSpriteOrBox(this.getImg(o.img), o.x, o.y, o.w, o.h, o.color, o.label);
+        });
 
+        // Дракончик Энди
         const p = this.player;
         if (!(p.invulnTimer > 0 && Math.floor(p.invulnTimer * 15) % 2 === 0)) {
             if (this.state === 'GAME_OVER_ANIM') {
-                this.drawBox(p.x, p.y - 10, p.w + 15, p.h + 10, '#ef4444', '😡 АЙ-ЯЙ-ЯЙ!');
+                this.drawSpriteOrBox(this.sprites.angry, p.x, p.y - 10, p.w + 15, p.h + 10, '#ef4444', '😡 АЙ-ЯЙ-ЯЙ!');
             } else {
                 let spr = p.superTimer > 0 ? this.sprites.power : (!p.isGrounded ? this.sprites.jump : (p.isDucking ? this.sprites.slide : this.sprites.run));
-                if (spr && spr.complete && spr.naturalWidth > 0) ctx.drawImage(spr, p.x, p.y, p.w, p.h);
-                else this.drawBox(p.x, p.y, p.w, p.h, p.superTimer > 0 ? '#2563eb' : '#22c55e', 'ЭНДИ');
+                this.drawSpriteOrBox(spr, p.x, p.y, p.w, p.h, p.superTimer > 0 ? '#2563eb' : '#22c55e', 'ЭНДИ');
 
-                if (p.superTimer > 0) { ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 3; ctx.strokeRect(p.x - 3, p.y - 3, p.w + 6, p.h + 6); }
+                if (p.superTimer > 0) {
+                    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 3;
+                    ctx.strokeRect(p.x - 3, p.y - 3, p.w + 6, p.h + 6);
+                }
             }
         }
         this.particles.forEach(pt => pt.draw(ctx));
