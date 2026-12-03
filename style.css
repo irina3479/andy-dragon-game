@@ -8,7 +8,8 @@
 
 html, body {
     width: 100%;
-    height: 100%;
+    height: 100dvh;
+    height: var(--tg-viewport-stable-height, 100dvh);
     overflow: hidden;
     background: #0f172a;
     font-family: sans-serif;
@@ -39,7 +40,7 @@ canvas {
     top: 0;
     left: 0;
     width: 100%;
-    padding: 12px 14px;
+    padding: 10px 14px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -106,7 +107,7 @@ canvas {
 
 #controls {
     position: absolute;
-    bottom: 20px;
+    bottom: 18px;
     left: 0;
     width: 100%;
     padding: 0 24px;
@@ -116,13 +117,13 @@ canvas {
 }
 
 .ctrl-btn {
-    width: 78px;
-    height: 78px;
+    width: 74px;
+    height: 74px;
     border-radius: 50%;
-    border: 3px solid rgba(255, 255, 255, 0.7);
-    background: rgba(255, 255, 255, 0.25);
+    border: 3px solid rgba(255, 255, 255, 0.75);
+    background: rgba(0, 0, 0, 0.35);
     color: #fff;
-    font-size: 30px;
+    font-size: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -155,7 +156,7 @@ canvas {
 .modal {
     background: #1e293b;
     color: #fff;
-    padding: 24px;
+    padding: 20px;
     border-radius: 20px;
     width: 85%;
     max-width: 340px;
@@ -164,27 +165,27 @@ canvas {
 }
 
 .modal h1 {
-    margin-bottom: 12px;
-    font-size: 24px;
+    margin-bottom: 10px;
+    font-size: 22px;
     color: #4ade80;
 }
 
 .modal p {
     font-size: 14px;
-    line-height: 1.5;
-    margin-bottom: 20px;
+    line-height: 1.4;
+    margin-bottom: 16px;
     color: #cbd5e1;
 }
 
 .primary-btn, .secondary-btn {
     width: 100%;
-    padding: 14px;
+    padding: 13px;
     border: none;
     border-radius: 12px;
     font-size: 16px;
     font-weight: bold;
     cursor: pointer;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .primary-btn {
