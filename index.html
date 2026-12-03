@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Дракончик Энди</title>
     <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
     <div id="game-container">
@@ -43,16 +43,35 @@
         </div>
     </div>
 
-    <script src="config.js"></script>
-    <script src="game.js"></script>
+    <script src="config.js?v=4"></script>
+    <script src="game.js?v=4"></script>
     <script>
+        function syncVisibleHeight() {
+            const webApp = window.Telegram && window.Telegram.WebApp;
+            const visibleH = (webApp && webApp.viewportHeight) ? webApp.viewportHeight : window.innerHeight;
+            
+            document.documentElement.style.height = visibleH + 'px';
+            document.body.style.height = visibleH + 'px';
+            
+            const container = document.getElementById('game-container');
+            if (container) {
+                container.style.height = visibleH + 'px';
+            }
+            if (window.game) {
+                window.game.resize();
+            }
+        }
+
         if (window.Telegram && window.Telegram.WebApp) {
             const webApp = window.Telegram.WebApp;
+            webApp.ready();
             webApp.expand();
-            webApp.onEvent('viewportChanged', function() {
-                if (window.game) window.game.resize();
-            });
+            webApp.onEvent('viewportChanged', syncVisibleHeight);
         }
+
+        window.addEventListener('resize', syncVisibleHeight);
+        setTimeout(syncVisibleHeight, 100);
+        setTimeout(syncVisibleHeight, 400);
     </script>
 </body>
 </html>
