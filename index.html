@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Дракончик Энди</title>
     <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css?v=10">
+    <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
     <div id="game-container">
@@ -44,13 +44,41 @@
             <div class="modal">
                 <h1 id="modal-title">Дракончик Энди</h1>
                 <p id="modal-desc">Помоги Энди пробежать все 5 стран! Собирай синих бабочек для суперсилы.</p>
-                <button id="start-btn" class="primary-btn" onclick="if(window.game){document.getElementById('overlay').classList.remove('active');window.game.startLevel(window.game.currentLevelIdx);}">ИГРАТЬ</button>
+                <button id="start-btn" class="primary-btn" onclick="syncVisibleHeight(); if(window.game){document.getElementById('overlay').classList.remove('active');window.game.startLevel(window.game.currentLevelIdx);}">ИГРАТЬ</button>
                 <button id="send-tg-btn" class="secondary-btn hidden">Отправить рекорд в ТГ</button>
             </div>
         </div>
     </div>
 
-    <script src="config.js?v=10"></script>
-    <script src="game.js?v=10"></script>
+    <script src="config.js?v=11"></script>
+    <script src="game.js?v=11"></script>
+    <script>
+        function syncVisibleHeight() {
+            const webApp = window.Telegram && window.Telegram.WebApp;
+            const tgH = (webApp && webApp.viewportHeight > 0) ? webApp.viewportHeight : window.innerHeight;
+            const visibleH = Math.min(tgH, window.innerHeight);
+
+            document.documentElement.style.height = visibleH + 'px';
+            document.body.style.height = visibleH + 'px';
+
+            const container = document.getElementById('game-container');
+            if (container) {
+                container.style.height = visibleH + 'px';
+            }
+            if (window.game) {
+                window.game.resize();
+            }
+        }
+
+        if (window.Telegram && window.Telegram.WebApp) {
+            const webApp = window.Telegram.WebApp;
+            webApp.ready();
+            webApp.expand();
+            webApp.onEvent('viewportChanged', syncVisibleHeight);
+        }
+
+        window.addEventListener('resize', syncVisibleHeight);
+        syncVisibleHeight();
+    </script>
 </body>
 </html>
