@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Дракончик Энди</title>
     <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
     <div id="game-container">
@@ -13,8 +13,15 @@
 
         <div id="hud">
             <div class="hud-group">
-                <div>⭐ <span id="score-val">0</span></div>
-                <div>🪙 <span id="coins-val">0</span></div>
+                <div style="display: flex; align-items: center; gap: 4px;">⭐ <span id="score-val">0</span></div>
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
+                        <circle cx="12" cy="12" r="10" fill="#FACC15" stroke="#CA8A04" stroke-width="2"/>
+                        <circle cx="12" cy="12" r="6.5" stroke="#FEF08A" stroke-width="1.5"/>
+                        <path d="M12 8.5V15.5" stroke="#CA8A04" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span id="coins-val">0</span>
+                </div>
             </div>
             <div class="hud-center">
                 <div id="level-name">Ур. 1: Тайланд</div>
@@ -43,8 +50,8 @@
         </div>
     </div>
 
-    <script src="config.js?v=4"></script>
-    <script src="game.js?v=4"></script>
+    <script src="config.js?v=5"></script>
+    <script src="game.js?v=5"></script>
     <script>
         function syncVisibleHeight() {
             const webApp = window.Telegram && window.Telegram.WebApp;
