@@ -114,9 +114,14 @@ class Game {
         return this.imgCache[src];
     }
     resize() {
-        this.canvas.width = this.container.clientWidth || window.innerWidth;
-        this.canvas.height = this.container.clientHeight || window.innerHeight;
-        this.groundY = this.canvas.height - 115;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 3);
+        this.width = this.container.clientWidth || window.innerWidth;
+        this.height = this.container.clientHeight || window.innerHeight;
+
+        this.canvas.width = Math.floor(this.width * this.dpr);
+        this.canvas.height = Math.floor(this.height * this.dpr);
+
+        this.groundY = this.height - 115;
         if (this.player) this.player.y = this.groundY - this.player.h;
     }
     bindInputs() {
@@ -180,15 +185,15 @@ class Game {
         const lvl = GAME_CONFIG.levels[this.currentLevelIdx];
         const t = lvl.obstacles[Math.floor(Math.random() * lvl.obstacles.length)];
         const yPos = t.type === 'high' ? this.groundY - this.player.normalH - 8 : this.groundY - t.h;
-        this.obstacles.push({ x: this.canvas.width + 50, y: yPos, w: t.w, h: t.h, color: t.color, label: t.label, img: t.img, passed: false });
+        this.obstacles.push({ x: this.width + 50, y: yPos, w: t.w, h: t.h, color: t.color, label: t.label, img: t.img, passed: false });
     }
     spawnCollectible() {
         if (Math.random() < 0.08 && this.player.superTimer <= 0) {
-            this.collectibles.push({ kind: 'butterfly', x: this.canvas.width + 50, y: this.groundY - 165, w: 52, h: 52, color: '#3b82f6', baseY: this.groundY - 165, phase: 0 });
+            this.collectibles.push({ kind: 'butterfly', x: this.width + 50, y: this.groundY - 165, w: 52, h: 52, color: '#3b82f6', baseY: this.groundY - 165, phase: 0 });
         } else {
             for (let i = 0; i < 3; i++) {
                 const arcY = Math.sin((i / 2) * Math.PI) * 75;
-                this.collectibles.push({ kind: 'coin', x: this.canvas.width + 50 + (i * 50), y: this.groundY - 55 - arcY, w: 38, h: 38, color: '#facc15' });
+                this.collectibles.push({ kind: 'coin', x: this.width + 50 + (i * 50), y: this.groundY - 55 - arcY, w: 38, h: 38, color: '#facc15' });
             }
         }
     }
@@ -263,7 +268,7 @@ class Game {
         }
         this.updateHUD();
     }
- handleHit() {
+handleHit() {
         this.lives--; this.shakeTime = 0.4; this.audio.play('hit'); this.updateHUD();
         if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
         if (this.lives <= 0) {
@@ -280,8 +285,8 @@ class Game {
 
         for (let i = 0; i < salvoCount; i++) {
             setTimeout(() => {
-                const rx = (0.15 + Math.random() * 0.7) * this.canvas.width;
-                const ry = (0.12 + Math.random() * 0.45) * this.canvas.height;
+                const rx = (0.15 + Math.random() * 0.7) * this.width;
+                const ry = (0.12 + Math.random() * 0.45) * this.height;
                 const mainColor = goldPalette[i % goldPalette.length];
                 this.audio.play('firework');
                 this.explode(rx, ry, mainColor, 55, 1.6, true);
@@ -325,14 +330,18 @@ class Game {
     draw() {
         const ctx = this.ctx, lvl = GAME_CONFIG.levels[this.currentLevelIdx];
         ctx.save();
+        ctx.scale(this.dpr, this.dpr);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
         if (this.shakeTime > 0) ctx.translate((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16);
 
         const bgImg = this.getImg(lvl.bgImg);
         if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-            ctx.drawImage(bgImg, 0, 0, this.canvas.width, this.canvas.height);
+            ctx.drawImage(bgImg, 0, 0, this.width, this.height);
         } else {
-            ctx.fillStyle = lvl.bgSky; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-            ctx.fillStyle = lvl.bgGround; ctx.fillRect(0, this.groundY, this.canvas.width, this.canvas.height - this.groundY);
+            ctx.fillStyle = lvl.bgSky; ctx.fillRect(0, 0, this.width, this.height);
+            ctx.fillStyle = lvl.bgGround; ctx.fillRect(0, this.groundY, this.width, this.height - this.groundY);
         }
 
         ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
