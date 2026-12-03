@@ -32,20 +32,46 @@ class AudioManager {
         if (name === 'butterfly') this.playTone(500, 'sine', 0.4, 1200);
         if (name === 'hit') this.playTone(120, 'sawtooth', 0.3, 40);
         if (name === 'smash') this.playTone(250, 'square', 0.15, 50);
-        if (name === 'win') [523, 659, 783, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.25), i * 120));
+        if (name === 'firework') this.playTone(140, 'triangle', 0.35, 35);
+        if (name === 'win') [523, 659, 783, 1046].forEach((f, i) => setTimeout(() => this.playTone(f, 'triangle', 0.3), i * 130));
     }
 }
 
 class Particle {
-    constructor(x, y, color, scale = 1) {
+    constructor(x, y, color, scale = 1, isGold = false) {
         this.x = x; this.y = y; this.color = color;
-        this.size = Math.random() * 8 + 4;
-        this.vx = (Math.random() - 0.5) * 400 * scale;
-        this.vy = (Math.random() - 0.5) * 400 * scale - 100;
-        this.life = 1.0; this.decay = Math.random() * 1.5 + 1.0;
+        this.isGold = isGold;
+        this.size = isGold ? (Math.random() * 6 + 3) : (Math.random() * 8 + 4);
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (Math.random() * 260 + 60) * scale;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed - (isGold ? 80 : 100);
+        this.life = 1.0;
+        this.decay = isGold ? (Math.random() * 0.5 + 0.45) : (Math.random() * 1.5 + 1.0);
     }
-    update(dt) { this.x += this.vx * dt; this.y += this.vy * dt; this.vy += 800 * dt; this.life -= this.decay * dt; }
-    draw(ctx) { ctx.save(); ctx.globalAlpha = Math.max(0, this.life); ctx.fillStyle = this.color; ctx.fillRect(this.x, this.y, this.size, this.size); ctx.restore(); }
+    update(dt) {
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.vx *= 0.98;
+        this.vy += (this.isGold ? 320 : 800) * dt;
+        this.life -= this.decay * dt;
+    }
+    draw(ctx) {
+        ctx.save();
+        const flicker = this.isGold ? (0.6 + Math.random() * 0.4) : 1;
+        ctx.globalAlpha = Math.max(0, this.life * flicker);
+        ctx.fillStyle = this.color;
+        if (this.isGold) {
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+        } else {
+            ctx.fillRect(this.x, this.y, this.size, this.size);
+        }
+        ctx.restore();
+    }
 }
 class Game {
     constructor() {
@@ -65,13 +91,13 @@ class Game {
             coin: this.getImg('coin.png')
         };
 
-        this.player = { x: 45, y: 0, w: 70, h: 85, normalH: 85, duckH: 45, vy: 0, isGrounded: false, isDucking: false, invulnTimer: 0, superTimer: 0, angryAnimTimer: 0 };
+        this.player = { x: 45, y: 0, w: 72, h: 88, normalH: 88, duckH: 46, vy: 0, isGrounded: false, isDucking: false, invulnTimer: 0, superTimer: 0, angryAnimTimer: 0 };
         this.resize();
         window.addEventListener('resize', () => this.resize());
 
         this.state = 'MENU'; this.currentLevelIdx = 0; this.score = 0; this.coins = 0;
         this.lives = GAME_CONFIG.maxLives; this.levelTimer = 0; this.shakeTime = 0;
-        this.particles = []; this.bgOffset = 0; this.obstacles = []; this.collectibles = [];
+        this.particles = []; this.groundOffset = 0; this.obstacles = []; this.collectibles = [];
         this.spawnTimer = 0; this.collectibleTimer = 0;
 
         this.bindInputs();
@@ -153,21 +179,21 @@ class Game {
     spawnObstacle() {
         const lvl = GAME_CONFIG.levels[this.currentLevelIdx];
         const t = lvl.obstacles[Math.floor(Math.random() * lvl.obstacles.length)];
-        const yPos = t.type === 'high' ? this.groundY - this.player.normalH - 5 : this.groundY - t.h;
+        const yPos = t.type === 'high' ? this.groundY - this.player.normalH - 8 : this.groundY - t.h;
         this.obstacles.push({ x: this.canvas.width + 50, y: yPos, w: t.w, h: t.h, color: t.color, label: t.label, img: t.img, passed: false });
     }
     spawnCollectible() {
-        if (Math.random() < 0.25) {
-            this.collectibles.push({ kind: 'butterfly', x: this.canvas.width + 50, y: this.groundY - 160, w: 42, h: 42, color: '#3b82f6', baseY: this.groundY - 160, phase: 0 });
+        if (Math.random() < 0.08 && this.player.superTimer <= 0) {
+            this.collectibles.push({ kind: 'butterfly', x: this.canvas.width + 50, y: this.groundY - 165, w: 52, h: 52, color: '#3b82f6', baseY: this.groundY - 165, phase: 0 });
         } else {
             for (let i = 0; i < 3; i++) {
-                const arcY = Math.sin((i / 2) * Math.PI) * 70;
-                this.collectibles.push({ kind: 'coin', x: this.canvas.width + 50 + (i * 45), y: this.groundY - 50 - arcY, w: 28, h: 28, color: '#facc15' });
+                const arcY = Math.sin((i / 2) * Math.PI) * 75;
+                this.collectibles.push({ kind: 'coin', x: this.canvas.width + 50 + (i * 50), y: this.groundY - 55 - arcY, w: 38, h: 38, color: '#facc15' });
             }
         }
     }
-    explode(x, y, color, count = 15, scale = 1) {
-        for (let i = 0; i < count; i++) this.particles.push(new Particle(x, y, color, scale));
+    explode(x, y, color, count = 15, scale = 1, isGold = false) {
+        for (let i = 0; i < count; i++) this.particles.push(new Particle(x, y, color, scale, isGold));
     }
     hitTest(a, b) {
         const pad = 10;
@@ -190,7 +216,7 @@ class Game {
         if (this.levelTimer >= GAME_CONFIG.levelDuration) { this.completeLevel(); return; }
 
         const speed = this.getCurrentSpeed();
-        this.bgOffset = (this.bgOffset + speed * 0.35 * dt) % this.canvas.width;
+        this.groundOffset = (this.groundOffset + speed * dt) % 150;
         if (this.player.invulnTimer > 0) this.player.invulnTimer -= dt;
         if (this.player.superTimer > 0) this.player.superTimer -= dt;
 
@@ -203,7 +229,7 @@ class Game {
         this.spawnTimer -= dt;
         if (this.spawnTimer <= 0) {
             this.spawnObstacle();
-            this.spawnTimer = (Math.random() * 0.8 + 1.2) * (GAME_CONFIG.baseSpeed / speed);
+            this.spawnTimer = (Math.random() * 0.7 + 1.1) * (GAME_CONFIG.baseSpeed / speed);
         }
         this.collectibleTimer -= dt;
         if (this.collectibleTimer <= 0) {
@@ -237,7 +263,7 @@ class Game {
         }
         this.updateHUD();
     }
-handleHit() {
+ handleHit() {
         this.lives--; this.shakeTime = 0.4; this.audio.play('hit'); this.updateHUD();
         if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('heavy');
         if (this.lives <= 0) {
@@ -246,20 +272,30 @@ handleHit() {
         } else { this.player.invulnTimer = GAME_CONFIG.invulnDuration; }
     }
     completeLevel() {
-        this.state = 'LEVEL_COMPLETE'; this.audio.play('win');
-        for (let i = 0; i < 5; i++) {
-            setTimeout(() => {
-                const colors = ['#f43f5e', '#4ade80', '#3b82f6', '#facc15', '#a855f7'];
-                this.explode(Math.random() * this.canvas.width, Math.random() * this.canvas.height * 0.5, colors[i], 35, 1.5);
-            }, i * 300);
-        }
+        this.state = 'LEVEL_COMPLETE';
+        this.audio.play('win');
         const isLast = this.currentLevelIdx === GAME_CONFIG.levels.length - 1;
-        document.getElementById('modal-title').textContent = isLast ? "Победа! Все уровни пройдены!" : `Уровень ${this.currentLevelIdx + 1} пройден!`;
+        const salvoCount = isLast ? 18 : 12;
+        const goldPalette = ['#FFD700', '#FDE047', '#F59E0B', '#FFFBEB', '#FBBF24'];
+
+        for (let i = 0; i < salvoCount; i++) {
+            setTimeout(() => {
+                const rx = (0.15 + Math.random() * 0.7) * this.canvas.width;
+                const ry = (0.12 + Math.random() * 0.45) * this.canvas.height;
+                const mainColor = goldPalette[i % goldPalette.length];
+                this.audio.play('firework');
+                this.explode(rx, ry, mainColor, 55, 1.6, true);
+                this.explode(rx, ry, '#FFFFFF', 25, 1.0, true);
+            }, i * 240);
+        }
+
+        document.getElementById('modal-title').textContent = isLast ? "🏆 Победа! Все уровни пройдены!" : `✨ Уровень ${this.currentLevelIdx + 1} пройден!`;
         document.getElementById('modal-desc').textContent = `Очки: ${this.score} | Монеты: ${this.coins}`;
         this.currentLevelIdx++;
         document.getElementById('start-btn').textContent = isLast ? "Играть заново" : "Следующий уровень";
         document.getElementById('send-tg-btn').classList.remove('hidden');
-        setTimeout(() => document.getElementById('overlay').classList.add('active'), 1500);
+
+        setTimeout(() => document.getElementById('overlay').classList.add('active'), 3500);
     }
     updateHUD() {
         document.getElementById('score-val').textContent = this.score;
@@ -291,19 +327,19 @@ handleHit() {
         ctx.save();
         if (this.shakeTime > 0) ctx.translate((Math.random() - 0.5) * 16, (Math.random() - 0.5) * 16);
 
-        // Фон уровня (картинка с бесконечной прокруткой или цвет)
         const bgImg = this.getImg(lvl.bgImg);
         if (bgImg && bgImg.complete && bgImg.naturalWidth > 0) {
-            ctx.drawImage(bgImg, -this.bgOffset, 0, this.canvas.width, this.canvas.height);
-            ctx.drawImage(bgImg, this.canvas.width - this.bgOffset, 0, this.canvas.width, this.canvas.height);
+            ctx.drawImage(bgImg, 0, 0, this.canvas.width, this.canvas.height);
         } else {
             ctx.fillStyle = lvl.bgSky; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
             ctx.fillStyle = lvl.bgGround; ctx.fillRect(0, this.groundY, this.canvas.width, this.canvas.height - this.groundY);
-            ctx.fillStyle = 'rgba(0,0,0,0.15)';
-            for (let i = -1; i < 10; i++) ctx.fillRect((i * 150) - (this.bgOffset % 150), this.groundY + 10, 60, 8);
         }
 
-        // Монетки и Бабочка
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+        for (let i = -1; i < 10; i++) {
+            ctx.fillRect((i * 150) - this.groundOffset, this.groundY + 10, 65, 8);
+        }
+
         this.collectibles.forEach(c => {
             if (c.kind === 'coin') {
                 const cImg = this.sprites.coin;
@@ -318,12 +354,10 @@ handleHit() {
             }
         });
 
-        // Препятствия
         this.obstacles.forEach(o => {
             this.drawSpriteOrBox(this.getImg(o.img), o.x, o.y, o.w, o.h, o.color, o.label);
         });
 
-        // Дракончик Энди
         const p = this.player;
         if (!(p.invulnTimer > 0 && Math.floor(p.invulnTimer * 15) % 2 === 0)) {
             if (this.state === 'GAME_OVER_ANIM') {
@@ -331,11 +365,6 @@ handleHit() {
             } else {
                 let spr = p.superTimer > 0 ? this.sprites.power : (!p.isGrounded ? this.sprites.jump : (p.isDucking ? this.sprites.slide : this.sprites.run));
                 this.drawSpriteOrBox(spr, p.x, p.y, p.w, p.h, p.superTimer > 0 ? '#2563eb' : '#22c55e', 'ЭНДИ');
-
-                if (p.superTimer > 0) {
-                    ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 3;
-                    ctx.strokeRect(p.x - 3, p.y - 3, p.w + 6, p.h + 6);
-                }
             }
         }
         this.particles.forEach(pt => pt.draw(ctx));
