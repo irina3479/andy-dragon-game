@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Дракончик Энди</title>
     <script src="https://telegram.org"></script>
-    <link rel="stylesheet" href="style.css?v=6">
+    <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
     <div id="game-container">
@@ -50,18 +50,13 @@
         </div>
     </div>
 
-    <script src="config.js?v=6"></script>
-    <script src="game.js?v=6"></script>
+    <script src="config.js?v=7"></script>
+    <script src="game.js?v=7"></script>
     <script>
         function syncVisibleHeight() {
             const webApp = window.Telegram && window.Telegram.WebApp;
-            let visibleH = window.innerHeight;
-
-            if (window.visualViewport && window.visualViewport.height) {
-                visibleH = window.visualViewport.height;
-            } else if (webApp && webApp.viewportHeight) {
-                visibleH = webApp.viewportHeight;
-            }
+            const tgH = (webApp && webApp.viewportHeight > 0) ? webApp.viewportHeight : window.innerHeight;
+            const visibleH = Math.min(tgH, window.innerHeight);
 
             document.documentElement.style.height = visibleH + 'px';
             document.body.style.height = visibleH + 'px';
@@ -82,12 +77,8 @@
             webApp.onEvent('viewportChanged', syncVisibleHeight);
         }
 
-        if (window.visualViewport) {
-            window.visualViewport.addEventListener('resize', syncVisibleHeight);
-        }
         window.addEventListener('resize', syncVisibleHeight);
 
-        // Автоматически выравниваем высоту во время анимации открытия окна (первые 2.5 сек)
         syncVisibleHeight();
         let checks = 0;
         const initTimer = setInterval(() => {
@@ -97,7 +88,7 @@
             syncVisibleHeight();
             checks++;
             if (checks >= 15) clearInterval(initTimer);
-        }, 160);
+        }, 150);
     </script>
 </body>
 </html>
